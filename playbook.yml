@@ -1,0 +1,18 @@
+---
+- name: Установка и настройка веб-сервера Nginx
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Установка пакета Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Запуск и добавление Nginx в автозагрузку
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
