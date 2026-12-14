@@ -1,0 +1,39 @@
+---
+- name: Настройка веб-сайта на Nginx через шаблоны
+  hosts: web1
+  become: true
+
+  vars:
+    app_name: "Updated Portal"
+    root_dir: "/var/www/myapp"
+    nginx_port: 8090
+
+  tasks:
+    - name: Создание каталога сайта
+      ansible.builtin.file:
+        path: "{{ root_dir }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: Формирование главной HTML-страницы из шаблона
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: "{{ root_dir }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: "0644"
+
+    - name: Формирование конфигурации Nginx из шаблона
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/sites-available/default
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Перечитывание конфигурации Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
